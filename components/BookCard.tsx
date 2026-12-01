@@ -18,6 +18,7 @@ import { useState } from "react";
 
 interface BookCardProps {
   book: BookCardItem;
+  onAddToCart?: (book: BookCardItem) => void;
 }
 
 export interface BookCardItem {
@@ -31,19 +32,19 @@ export interface BookCardItem {
   copies?: number;
 }
 
-export default function BookCard({ book }: BookCardProps) {
+export default function BookCard({ book, onAddToCart }: BookCardProps) {
   const [imageError, setImageError] = useState(false);
   const inStock = (book.stock ?? 0) > 0;
   const showFooter =
     book.price !== undefined || book.stock !== undefined || book.copies !== undefined;
 
   return (
-    <Link
-      href={`/books/${book.id}`}
-      className="group bg-white rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col overflow-hidden"
-    >
+    <article className="group bg-white rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col overflow-hidden">
       {/* Book Cover */}
-      <div className="relative aspect-[2/3] w-full bg-slate-100 border-b border-slate-200 overflow-hidden">
+      <Link
+        href={`/books/${book.id}`}
+        className="block relative aspect-[2/3] w-full bg-slate-100 border-b border-slate-200 overflow-hidden"
+      >
         {book.cover_url && !imageError ? (
           <Image
             src={book.cover_url}
@@ -58,7 +59,7 @@ export default function BookCard({ book }: BookCardProps) {
             No Cover
           </div>
         )}
-      </div>
+      </Link>
 
       {/* Book Info */}
       <div className="p-4 flex-1 flex flex-col justify-between gap-2">
@@ -67,40 +68,59 @@ export default function BookCard({ book }: BookCardProps) {
             {book.genre}
           </span>
 
-          <h3 className="text-base font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-blue-600 transition">
-            {book.title}
-          </h3>
+          <Link href={`/books/${book.id}`} className="block">
+            <h3 className="text-base font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-blue-600 transition">
+              {book.title}
+            </h3>
+          </Link>
 
           <p className="text-sm text-slate-600 truncate">{book.author}</p>
         </div>
 
-        {/* Price & Stock / Copies Badge */}
+        {/* Price, Stock / Copies Badge & Add to Cart */}
         {showFooter && (
-          <div className="pt-3 mt-1 border-t border-slate-100 flex items-center justify-between gap-2">
-            {book.price !== undefined && (
-              <span className="text-base font-bold text-slate-900">
-                ${book.price.toFixed(2)}
-              </span>
-            )}
+          <div className="pt-3 mt-1 border-t border-slate-100 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              {book.price !== undefined && (
+                <span className="text-base font-bold text-slate-900">
+                  ${book.price.toFixed(2)}
+                </span>
+              )}
 
-            {book.copies !== undefined ? (
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                {book.copies} {book.copies === 1 ? "copy" : "copies"}
-              </span>
-            ) : book.stock !== undefined ? (
-              <span
-                className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+              {book.copies !== undefined ? (
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                  {book.copies} {book.copies === 1 ? "copy" : "copies"}
+                </span>
+              ) : book.stock !== undefined ? (
+                <span
+                  className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
+                    inStock
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "bg-red-50 text-red-700"
+                  }`}
+                >
+                  {inStock ? "In Stock" : "Out of Stock"}
+                </span>
+              ) : null}
+            </div>
+
+            {book.stock !== undefined && (
+              <button
+                type="button"
+                disabled={!inStock}
+                onClick={() => onAddToCart?.(book)}
+                className={`w-full py-2 px-3 rounded text-xs font-semibold transition ${
                   inStock
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-red-50 text-red-700"
+                    ? "bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
+                    : "bg-slate-200 text-slate-500 cursor-not-allowed"
                 }`}
               >
-                {inStock ? "In Stock" : "Out of Stock"}
-              </span>
-            ) : null}
+                {inStock ? "Add to Cart" : "Out of Stock"}
+              </button>
+            )}
           </div>
         )}
       </div>
-    </Link>
+    </article>
   );
 }
