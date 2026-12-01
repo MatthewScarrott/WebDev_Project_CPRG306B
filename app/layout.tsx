@@ -4,11 +4,12 @@
  * Date:        2026-12-01
  * Project:     BookByte (Team Byte-Sized) - CPRG 306 Phase 2
  * Description: Root layout for BookByte providing global metadata, sticky Navbar,
- * main content area, and page shell styling.
+ * main content area, Footer, and page shell styling.
  */
 
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import NavbarWrapper from "@/components/NavbarWrapper";
 import "./globals.css";
@@ -23,12 +24,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className="bg-slate-100 min-h-screen flex flex-col text-slate-900">
         <Suspense fallback={<Navbar />}>
           <NavbarWrapper />
         </Suspense>
         <main className="flex-1">{children}</main>
+        <Footer />
       </body>
     </html>
   );
