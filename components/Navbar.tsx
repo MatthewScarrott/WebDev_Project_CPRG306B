@@ -14,6 +14,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { useCart } from "@/context/CartContext";
 import type { Profile } from "@/lib/data/types";
 
 /* ===================== Types & Navigation Links ===================== */
@@ -32,9 +33,11 @@ const BASE_LINKS = [
 
 /* ===================== Navbar Component ===================== */
 
-export default function Navbar({ profile = null, cartCount = 0 }: NavbarProps) {
+export default function Navbar({ profile = null, cartCount }: NavbarProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { itemCount } = useCart();
+  const displayCartCount = cartCount ?? itemCount;
 
   const navLinks =
     profile?.role === "admin"
@@ -84,7 +87,7 @@ export default function Navbar({ profile = null, cartCount = 0 }: NavbarProps) {
           {/* Cart Link */}
           <Link
             href="/cart"
-            aria-label={`Cart with ${cartCount} items`}
+            aria-label={`Cart with ${displayCartCount} items`}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded border text-xs font-semibold transition ${
               isActive("/cart")
                 ? "border-blue-600 bg-blue-50 text-blue-700"
@@ -93,7 +96,7 @@ export default function Navbar({ profile = null, cartCount = 0 }: NavbarProps) {
           >
             <span>Cart</span>
             <span className="inline-flex items-center justify-center min-w-[1.25rem] px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-bold">
-              {cartCount}
+              {displayCartCount}
             </span>
           </Link>
 

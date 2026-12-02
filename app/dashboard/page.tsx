@@ -13,9 +13,9 @@
  */
 
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import BookCover from "@/components/BookCover";
 import SignInPrompt from "@/components/SignInPrompt";
 import {
   getCurrentProfile,
@@ -281,21 +281,13 @@ async function DashboardContent() {
                     href={`/books/${book.id}`}
                     className="flex items-center gap-3 group"
                   >
-                    <div className="relative h-14 w-10 shrink-0 rounded bg-slate-100 border border-slate-200 overflow-hidden">
-                      {book.cover_url ? (
-                        <Image
-                          src={book.cover_url}
-                          alt={book.title}
-                          fill
-                          sizes="40px"
-                          className="object-cover"
-                        />
-                      ) : (
-                        <div className="h-full w-full flex items-center justify-center text-[9px] text-slate-400 text-center px-0.5">
-                          No Cover
-                        </div>
-                      )}
-                    </div>
+                    <BookCover
+                      src={book.cover_url}
+                      alt={book.title}
+                      sizes="40px"
+                      compact
+                      className="h-14 w-10 shrink-0 rounded border border-slate-200"
+                    />
 
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-slate-900 truncate group-hover:text-blue-600 transition">

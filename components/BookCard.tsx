@@ -12,9 +12,10 @@
  * Output: clickable book card linking to /books/[id].
  */
 
-import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { type MouseEvent } from "react";
+import { useCart } from "@/context/CartContext";
+import BookCover from "./BookCover";
 
 interface BookCardProps {
   book: BookCardItem;
@@ -33,32 +34,52 @@ export interface BookCardItem {
 }
 
 export default function BookCard({ book, onAddToCart }: BookCardProps) {
-  const [imageError, setImageError] = useState(false);
-  const inStock = (book.stock ?? 0) > 0;
+  const { addItem, getItemQuantity } = useCart();
+
+  const stock = Number(book.stock ?? 0);
+  const inStock = stock > 0;
+  const inCartQty = getItemQuantity(Number(book.id));
+  const isInCart = inCartQty > 0;
   const showFooter =
     book.price !== undefined || book.stock !== undefined || book.copies !== undefined;
+
+  function handleAddClick(e: MouseEvent<HTMLButtonElement>) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!inStock || isInCart) return;
+
+    if (onAddToCart) {
+      onAddToCart(book);
+      return;
+    }
+
+    if (book.price !== undefined && book.stock !== undefined) {
+      addItem(
+        {
+          id: Number(book.id),
+          title: book.title,
+          author: book.author,
+          genre: book.genre,
+          cover_url: book.cover_url,
+          price: Number(book.price),
+          stock,
+        },
+        1
+      );
+    }
+  }
 
   return (
     <article className="group bg-white rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col overflow-hidden">
       {/* Book Cover */}
-      <Link
-        href={`/books/${book.id}`}
-        className="block relative aspect-[2/3] w-full bg-slate-100 border-b border-slate-200 overflow-hidden"
-      >
-        {book.cover_url && !imageError ? (
-          <Image
-            src={book.cover_url}
-            alt={book.title}
-            fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover group-hover:scale-[1.02] transition-transform duration-200"
-            onError={() => setImageError(true)}
-          />
-        ) : (
-          <div className="h-full w-full flex items-center justify-center text-xs font-medium text-slate-400">
-            No Cover
-          </div>
-        )}
+      <Link href={`/books/${book.id}`} className="block">
+        <BookCover
+          src={book.cover_url}
+          alt={book.title}
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          className="aspect-[2/3] w-full border-b border-slate-200"
+          imageClassName="group-hover:scale-[1.02] transition-transform duration-200"
+        />
       </Link>
 
       {/* Book Info */}
@@ -107,15 +128,21 @@ export default function BookCard({ book, onAddToCart }: BookCardProps) {
             {book.stock !== undefined && (
               <button
                 type="button"
-                disabled={!inStock}
-                onClick={() => onAddToCart?.(book)}
+                disabled={!inStock || isInCart}
+                onClick={handleAddClick}
                 className={`w-full py-2 px-3 rounded text-xs font-semibold transition ${
-                  inStock
-                    ? "bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
-                    : "bg-slate-200 text-slate-500 cursor-not-allowed"
+                  !inStock
+                    ? "bg-slate-200 text-slate-500 cursor-not-allowed"
+                    : isInCart
+                      ? "bg-emerald-600 text-white cursor-default"
+                      : "bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
                 }`}
               >
-                {inStock ? "Add to Cart" : "Out of Stock"}
+                {!inStock
+                  ? "Out of Stock"
+                  : isInCart
+                    ? "Added to Cart"
+                    : "Add to Cart"}
               </button>
             )}
           </div>

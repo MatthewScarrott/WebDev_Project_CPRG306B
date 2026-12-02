@@ -12,6 +12,7 @@ import { Suspense } from "react";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import NavbarWrapper from "@/components/NavbarWrapper";
+import { CartProvider } from "@/context/CartContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -26,11 +27,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="bg-slate-100 min-h-screen flex flex-col text-slate-900">
-        <Suspense fallback={<Navbar />}>
-          <NavbarWrapper />
-        </Suspense>
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <CartProvider>
+          <Suspense fallback={<Navbar />}>
+            <NavbarWrapper />
+          </Suspense>
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </CartProvider>
       </body>
     </html>
   );
