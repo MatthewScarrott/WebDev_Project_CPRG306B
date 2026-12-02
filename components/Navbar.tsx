@@ -13,7 +13,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import type { Profile } from "@/lib/data/types";
 
@@ -36,8 +36,30 @@ const BASE_LINKS = [
 export default function Navbar({ profile = null, cartCount }: NavbarProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const lastScrollY = useRef(0);
   const { itemCount } = useCart();
   const displayCartCount = cartCount ?? itemCount;
+
+  // Hide navbar on scroll down and reveal it when scrolling back up
+  useEffect(() => {
+    function handleScroll() {
+      const currentY = window.scrollY;
+      if (currentY < 64 || menuOpen) {
+        setVisible(true);
+        lastScrollY.current = currentY;
+        return;
+      }
+
+      if (Math.abs(currentY - lastScrollY.current) >= 8) {
+        setVisible(currentY < lastScrollY.current);
+        lastScrollY.current = currentY;
+      }
+    }
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [menuOpen]);
 
   const navLinks =
     profile?.role === "admin"
@@ -50,7 +72,11 @@ export default function Navbar({ profile = null, cartCount }: NavbarProps) {
   }
 
   return (
-    <header className="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <header
+      className={`bg-white border-b border-slate-200 sticky top-0 z-40 transition-transform duration-300 ${
+        visible || menuOpen ? "translate-y-0" : "-translate-y-full"
+      }`}
+    >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         {/* Brand / Logo */}
         <div className="flex items-center gap-6">

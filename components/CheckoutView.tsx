@@ -443,7 +443,7 @@ export default function CheckoutView({ profile }: CheckoutViewProps) {
         </div>
 
         {/* Right: Compact Order Summary */}
-        <aside className="bg-white rounded-lg border border-slate-200 p-5 shadow-sm space-y-4 lg:sticky lg:top-24">
+        <aside className="bg-white rounded-lg border border-slate-200 p-5 shadow-sm space-y-4 lg:sticky lg:top-20">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <h2 className="text-base font-bold text-slate-900">
               Order Summary
