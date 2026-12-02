@@ -19,7 +19,6 @@ import type { Profile } from "@/lib/data/types";
 
 interface ProfileNameFormProps {
   profile: Profile;
-  isPreview?: boolean;
 }
 
 function formatDate(iso: string): string {
@@ -34,10 +33,7 @@ function formatDate(iso: string): string {
 
 /* ===================== ProfileNameForm Component ===================== */
 
-export default function ProfileNameForm({
-  profile,
-  isPreview = false,
-}: ProfileNameFormProps) {
+export default function ProfileNameForm({ profile }: ProfileNameFormProps) {
   const [fullName, setFullName] = useState(profile.full_name ?? "");
   const [savedName, setSavedName] = useState(profile.full_name ?? "");
   const [saving, setSaving] = useState(false);
@@ -54,15 +50,6 @@ export default function ProfileNameForm({
       setFeedback({
         type: "error",
         message: "Display name must be between 1 and 100 characters.",
-      });
-      return;
-    }
-
-    if (isPreview) {
-      setSavedName(trimmed);
-      setFeedback({
-        type: "success",
-        message: "Preview mode: display name updated locally.",
       });
       return;
     }

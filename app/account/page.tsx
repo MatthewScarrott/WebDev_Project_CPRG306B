@@ -4,12 +4,11 @@
  * Date:        2026-12-01
  * Project:     BookByte (Team Byte-Sized) - CPRG 306 Phase 2
  * Description: Account page displaying the signed-in user's profile details,
- * recently viewed books, and itemized order history, with a toggleable signed-out
- * preview mode for local testing until Sign In is merged.
+ * horizontal scrolling recently viewed shelf, and itemized order history.
  * Input: user session read via getCurrentProfile(), getOrdersForUser(), and
  * getRecentlyViewed() from @/lib/data.
- * Processing: verifies sign-in inside Suspense; renders real user data when signed in,
- * or sample preview data / SignInPrompt when signed out based on PREVIEW_WHEN_SIGNED_OUT.
+ * Processing: verifies sign-in inside Suspense (rendering SignInPrompt if signed out),
+ * then loads orders and recently viewed books in parallel from @/lib/data.
  * Output: responsive three-section Account page.
  */
 
@@ -25,223 +24,6 @@ import {
   getOrdersForUser,
   getRecentlyViewed,
 } from "@/lib/data";
-import type {
-  OrderWithItems,
-  Profile,
-  RecentlyViewedBook,
-} from "@/lib/data/types";
-
-/* ===================== Preview Toggle & Sample Data ===================== */
-
-// Flip to false once Mary's Sign In page is ready
-const PREVIEW_WHEN_SIGNED_OUT = true;
-
-const PREVIEW_PROFILE: Profile = {
-  id: "preview-user-1",
-  email: "reader@bookbyte.demo",
-  full_name: "Demo Reader",
-  role: "user",
-  created_at: "2026-11-18T12:00:00Z",
-};
-
-const PREVIEW_RECENTLY_VIEWED: RecentlyViewedBook[] = [
-  {
-    viewed_at: "2026-12-01T14:00:00Z",
-    book: {
-      id: 1,
-      title: "The Hobbit",
-      author: "J.R.R. Tolkien",
-      genre: "Fantasy",
-      description: "A home-loving hobbit is swept into an unexpected quest.",
-      price: 14.99,
-      stock: 25,
-      cover_url: "https://covers.openlibrary.org/b/isbn/9780547928227-L.jpg",
-      isbn: "9780547928227",
-      page_count: 300,
-      published_date: "1937-09-21",
-      created_at: "2026-12-01T00:00:00Z",
-    },
-  },
-  {
-    viewed_at: "2026-12-01T11:30:00Z",
-    book: {
-      id: 14,
-      title: "Gone Girl",
-      author: "Gillian Flynn",
-      genre: "Mystery & Thriller",
-      description: "A twisting mystery triggered by a sudden disappearance.",
-      price: 12.99,
-      stock: 21,
-      cover_url: "https://covers.openlibrary.org/b/isbn/9780307588371-L.jpg",
-      isbn: "9780307588371",
-      page_count: 432,
-      published_date: "2012-06-05",
-      created_at: "2026-12-01T00:00:00Z",
-    },
-  },
-  {
-    viewed_at: "2026-12-01T10:15:00Z",
-    book: {
-      id: 7,
-      title: "Dune",
-      author: "Frank Herbert",
-      genre: "Science Fiction",
-      description: "Set on the desert planet Arrakis in the distant future.",
-      price: 12.99,
-      stock: 30,
-      cover_url: "https://covers.openlibrary.org/b/isbn/9780441172719-L.jpg",
-      isbn: "9780441172719",
-      page_count: 688,
-      published_date: "1965-08-01",
-      created_at: "2026-12-01T00:00:00Z",
-    },
-  },
-  {
-    viewed_at: "2026-11-30T20:00:00Z",
-    book: {
-      id: 33,
-      title: "Atomic Habits",
-      author: "James Clear",
-      genre: "Non-Fiction",
-      description: "An easy and proven way to build good habits and break bad ones.",
-      price: 18.99,
-      stock: 35,
-      cover_url: "https://covers.openlibrary.org/b/isbn/9780735211292-L.jpg",
-      isbn: "9780735211292",
-      page_count: 320,
-      published_date: "2018-10-16",
-      created_at: "2026-12-01T00:00:00Z",
-    },
-  },
-  {
-    viewed_at: "2026-11-30T17:45:00Z",
-    book: {
-      id: 37,
-      title: "The Hunger Games",
-      author: "Suzanne Collins",
-      genre: "Young Adult",
-      description: "A televised fight for survival in the ruins of Panem.",
-      price: 10.99,
-      stock: 32,
-      cover_url: "https://covers.openlibrary.org/b/isbn/9780439023481-L.jpg",
-      isbn: "9780439023481",
-      page_count: 374,
-      published_date: "2008-09-14",
-      created_at: "2026-12-01T00:00:00Z",
-    },
-  },
-  {
-    viewed_at: "2026-11-29T21:10:00Z",
-    book: {
-      id: 25,
-      title: "Pride and Prejudice",
-      author: "Jane Austen",
-      genre: "Classics",
-      description: "A classic story of manners, marriage, and first impressions.",
-      price: 7.99,
-      stock: 30,
-      cover_url: "https://covers.openlibrary.org/b/isbn/9780141439518-L.jpg",
-      isbn: "9780141439518",
-      page_count: 432,
-      published_date: "1813-01-28",
-      created_at: "2026-12-01T00:00:00Z",
-    },
-  },
-  {
-    viewed_at: "2026-11-29T16:20:00Z",
-    book: {
-      id: 44,
-      title: "The Shining",
-      author: "Stephen King",
-      genre: "Horror",
-      description: "A winter caretaker descends into madness at the Overlook Hotel.",
-      price: 10.99,
-      stock: 16,
-      cover_url: "https://covers.openlibrary.org/b/isbn/9780307743657-L.jpg",
-      isbn: "9780307743657",
-      page_count: 659,
-      published_date: "1977-01-28",
-      created_at: "2026-12-01T00:00:00Z",
-    },
-  },
-  {
-    viewed_at: "2026-11-29T12:00:00Z",
-    book: {
-      id: 5,
-      title: "Mistborn: The Final Empire",
-      author: "Brandon Sanderson",
-      genre: "Fantasy",
-      description: "A crew of allomancers plots to overthrow an immortal emperor.",
-      price: 10.99,
-      stock: 20,
-      cover_url: "https://covers.openlibrary.org/b/isbn/9780765350381-L.jpg",
-      isbn: "9780765350381",
-      page_count: 541,
-      published_date: "2006-07-17",
-      created_at: "2026-12-01T00:00:00Z",
-    },
-  },
-];
-
-const PREVIEW_ORDERS: OrderWithItems[] = [
-  {
-    id: 102,
-    user_id: "preview-user-1",
-    total: 24.98,
-    status: "completed",
-    created_at: "2026-11-28T19:00:00Z",
-    order_items: [
-      {
-        id: 201,
-        order_id: 102,
-        book_id: 7,
-        quantity: 1,
-        unit_price: 12.99,
-        books: {
-          id: 7,
-          title: "Dune",
-          author: "Frank Herbert",
-          cover_url: "https://covers.openlibrary.org/b/isbn/9780441172719-L.jpg",
-        },
-      },
-      {
-        id: 202,
-        order_id: 102,
-        book_id: 9,
-        quantity: 1,
-        unit_price: 11.99,
-        books: {
-          id: 9,
-          title: "The Martian",
-          author: "Andy Weir",
-          cover_url: "https://covers.openlibrary.org/b/isbn/9780553418026-L.jpg",
-        },
-      },
-    ],
-  },
-  {
-    id: 101,
-    user_id: "preview-user-1",
-    total: 14.99,
-    status: "completed",
-    created_at: "2026-11-20T15:30:00Z",
-    order_items: [
-      {
-        id: 101,
-        order_id: 101,
-        book_id: 1,
-        quantity: 1,
-        unit_price: 14.99,
-        books: {
-          id: 1,
-          title: "The Hobbit",
-          author: "J.R.R. Tolkien",
-          cover_url: "https://covers.openlibrary.org/b/isbn/9780547928227-L.jpg",
-        },
-      },
-    ],
-  },
-];
 
 /* ===================== Page Metadata & Helpers ===================== */
 
@@ -272,14 +54,14 @@ function AccountLoading() {
 /* ===================== Async Server Loader ===================== */
 
 async function AccountContent() {
-  let signedInProfile = null;
+  let profile = null;
   try {
-    signedInProfile = await getCurrentProfile();
+    profile = await getCurrentProfile();
   } catch {
-    signedInProfile = null;
+    profile = null;
   }
 
-  if (!signedInProfile && !PREVIEW_WHEN_SIGNED_OUT) {
+  if (!profile) {
     return (
       <SignInPrompt
         title="Sign in to view your account"
@@ -288,34 +70,13 @@ async function AccountContent() {
     );
   }
 
-  const isPreview = !signedInProfile;
-  const profile = signedInProfile ?? PREVIEW_PROFILE;
-
-  const [orders, recentlyViewed] = isPreview
-    ? [PREVIEW_ORDERS, PREVIEW_RECENTLY_VIEWED]
-    : await Promise.all([getOrdersForUser(), getRecentlyViewed(10)]);
+  const [orders, recentlyViewed] = await Promise.all([
+    getOrdersForUser(),
+    getRecentlyViewed(10),
+  ]);
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      {isPreview && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm text-blue-900">
-          <span>
-            Preview mode: showing sample account data while signed out &mdash; switch{" "}
-            <code className="font-mono text-xs bg-blue-100 px-1 py-0.5 rounded">
-              PREVIEW_WHEN_SIGNED_OUT
-            </code>{" "}
-            to <code className="font-mono text-xs bg-blue-100 px-1 py-0.5 rounded">false</code>{" "}
-            once Sign In is ready.
-          </span>
-          <Link
-            href="/login"
-            className="text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded transition self-start sm:self-auto"
-          >
-            Sign In
-          </Link>
-        </div>
-      )}
-
       {/* Page Header */}
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Account</h1>
@@ -325,7 +86,7 @@ async function AccountContent() {
       </div>
 
       {/* 1. Profile Details */}
-      <ProfileNameForm profile={profile} isPreview={isPreview} />
+      <ProfileNameForm profile={profile} />
 
       {/* 2. Recently Viewed Books */}
       <section className="space-y-4">
@@ -414,14 +175,12 @@ async function AccountContent() {
                     <span className="font-bold text-slate-900">
                       ${order.total.toFixed(2)}
                     </span>
-                    {!isPreview && (
-                      <Link
-                        href={`/orders/${order.id}`}
-                        className="text-xs font-semibold text-blue-600 hover:underline"
-                      >
-                        View Receipt &rarr;
-                      </Link>
-                    )}
+                    <Link
+                      href={`/orders/${order.id}`}
+                      className="text-xs font-semibold text-blue-600 hover:underline"
+                    >
+                      View Receipt &rarr;
+                    </Link>
                   </div>
                 </div>
 
