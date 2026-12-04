@@ -16,6 +16,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import type { Profile } from "@/lib/data/types";
+import SignOutButton from "@/components/SignOutButton";
 
 /* ===================== Types & Navigation Links ===================== */
 
@@ -140,6 +141,7 @@ export default function Navbar({ profile = null, cartCount }: NavbarProps) {
               >
                 {profile.full_name || profile.email}
               </Link>
+              <SignOutButton className="text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded transition disabled:opacity-60" />
             </div>
           ) : (
             <div className="hidden sm:flex items-center gap-2">
@@ -210,18 +212,23 @@ export default function Navbar({ profile = null, cartCount }: NavbarProps) {
 
           <div className="pt-2 mt-2 border-t border-slate-200">
             {profile ? (
-              <Link
-                href="/account"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-between px-3 py-2 rounded text-sm font-medium text-slate-700 hover:bg-slate-100"
-              >
-                <span className="truncate">{profile.full_name || profile.email}</span>
-                {profile.role === "admin" && (
-                  <span className="text-xs font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
-                    Admin
-                  </span>
-                )}
-              </Link>
+              <div className="space-y-2">
+                <Link
+                  href="/account"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center justify-between px-3 py-2 rounded text-sm font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  <span className="truncate">{profile.full_name || profile.email}</span>
+                  {profile.role === "admin" && (
+                    <span className="text-xs font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
+                      Admin
+                    </span>
+                  )}
+                </Link>
+                <div onClick={() => setMenuOpen(false)} className="px-3">
+                  <SignOutButton className="w-full text-center text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded transition disabled:opacity-60" />
+                </div>
+              </div>
             ) : (
               <div className="flex gap-2">
                 <Link

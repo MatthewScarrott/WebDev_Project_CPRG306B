@@ -77,7 +77,7 @@ export default function BookDetail({ book, onAddToCart }: BookDetailProps) {
         await fetch("/api/recently-viewed", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ bookId: book.id }),
+          body: JSON.stringify({ bookId: Number(book.id) }),
         });
       } catch {
         // Ignore when offline or before API route is added

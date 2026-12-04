@@ -14,6 +14,7 @@
 
 import { useState, type FormEvent } from "react";
 import type { Profile } from "@/lib/data/types";
+import { useRouter } from "next/navigation";
 
 /* ===================== Types & Helpers ===================== */
 
@@ -37,6 +38,7 @@ export default function ProfileNameForm({ profile }: ProfileNameFormProps) {
   const [fullName, setFullName] = useState(profile.full_name ?? "");
   const [savedName, setSavedName] = useState(profile.full_name ?? "");
   const [saving, setSaving] = useState(false);
+  const router = useRouter();
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     message: string;
@@ -64,14 +66,6 @@ export default function ProfileNameForm({ profile }: ProfileNameFormProps) {
         body: JSON.stringify({ full_name: trimmed }),
       });
 
-      if (response.status === 404) {
-        setFeedback({
-          type: "error",
-          message: "Profile update API (/api/profile) is not connected yet.",
-        });
-        return;
-      }
-
       const data = (await response.json().catch(() => ({}))) as {
         error?: string;
       };
@@ -84,11 +78,12 @@ export default function ProfileNameForm({ profile }: ProfileNameFormProps) {
         return;
       }
 
-      setSavedName(trimmed);
-      setFeedback({
-        type: "success",
-        message: "Display name updated.",
-      });
+    setSavedName(trimmed);
+    router.refresh();
+    setFeedback({
+      type: "success",
+      message: "Display name updated.",
+    });
     } catch {
       setFeedback({
         type: "error",

@@ -78,14 +78,6 @@ export default function CheckoutView({ profile }: CheckoutViewProps) {
         body: JSON.stringify(payload),
       });
 
-      if (response.status === 404) {
-        setErrorState({
-          status: 404,
-          message: "Checkout API route (/api/orders) is not connected yet.",
-        });
-        return;
-      }
-
       const data = (await response.json().catch(() => ({}))) as {
         orderId?: number;
         error?: string;
