@@ -75,10 +75,6 @@ async function DashboardContent() {
     getRecentlyViewed(4),
   ]);
 
-  const maxGenreCount = stats.by_genre.reduce(
-    (max, entry) => Math.max(max, entry.count),
-    0
-  );
   const topGenre = stats.by_genre[0]?.genre ?? "None yet";
   const recentOrders = orders.slice(0, 3);
 
@@ -166,10 +162,6 @@ async function DashboardContent() {
         ) : (
           <div className="space-y-3">
             {stats.by_genre.map((entry) => {
-              const barPercent =
-                maxGenreCount > 0
-                  ? Math.round((entry.count / maxGenreCount) * 100)
-                  : 0;
               const sharePercent =
                 stats.total_books > 0
                   ? Math.round((entry.count / stats.total_books) * 100)
@@ -189,7 +181,7 @@ async function DashboardContent() {
                   <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
                     <div
                       className="h-full rounded-full bg-blue-600 transition-all"
-                      style={{ width: `${barPercent}%` }}
+                      style={{ width: `${sharePercent}%` }}
                     />
                   </div>
                 </div>
