@@ -1,7 +1,7 @@
 /*
  * File: lib/api.ts
  * Author: Mary Ann Coloma
- * Date: December 3, 2026
+ * Date: December 3, 2026 (updated December 4, 2026)
  * Project: BookByte (Team Byte-Sized) - CPRG 306 Phase 2
  * Description: This file holds the shared helpers that every BookByte API
  * route uses, so each route stays short and handles errors the same way.
@@ -10,19 +10,25 @@
  * Processing: It reads and checks JSON bodies, turns URL ids into numbers,
  * validates book fields before they reach the database, confirms that the
  * user is an admin for admin-only routes, and converts any thrown error into
- * the matching HTTP status. It never queries the database directly.
+ * the matching HTTP status, while letting Next.js's own internal signals
+ * (used during prerendering) pass through. It never queries the database
+ * directly.
  * Outputs: Parsed and validated values for the routes to use, a thrown
  * DataError (400, 401 or 403) when input or access is invalid, and JSON error
  * responses in the team's format: { error: "message" } with a status code.
  */
 
 import { NextResponse } from "next/server";
+import { unstable_rethrow } from "next/navigation";
 import { DataError, getUserRole, type BookInput } from "@/lib/data";
 
 // ---------- Error responses ----------
 
 /** Turns any caught error into { error } JSON with the right status code. */
 export function errorResponse(err: unknown): NextResponse {
+  // Let Next.js handle its own internal signals (prerendering, redirects)
+  unstable_rethrow(err);
+
   if (err instanceof DataError) {
     return NextResponse.json({ error: err.message }, { status: err.status });
   }
